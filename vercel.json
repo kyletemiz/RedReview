@@ -1,5 +1,9 @@
 {
   "cleanUrls": true,
+  "outputDirectory": "public",
+  "functions": {
+    "api/review.js": { "maxDuration": 120 }
+  },
   "redirects": [{ "source": "/demo", "destination": "/", "permanent": false }],
   "headers": [
     {

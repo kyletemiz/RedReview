@@ -60,6 +60,16 @@ label.cb input{width:22px;height:22px;flex:none}
 .points h2{font-size:20px;color:var(--ink)}
 .demo-head{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:32px;margin-bottom:16px;scroll-margin-top:16px}
 .demo-head h2{font-size:clamp(24px,5vw,30px)}
+.ai-side{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 24px}
+.ai-side legend{margin-bottom:10px;padding:0}
+.Low{background:#166534}
+.ai-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
+.ai-log li{display:flex;gap:8px;align-items:baseline}
+.ai-log li::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:var(--line);transform:translateY(-2px)}
+.ai-log li.on::before{background:var(--red)}
+.ai-cite{display:flex;flex-direction:column;gap:4px;color:var(--mut)}
+.ai-cite b{color:var(--ink);font-weight:500}
+.ai-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
 .foot{max-width:780px;margin:0 auto;padding:0 16px 40px;display:flex;flex-direction:column;gap:24px;font-size:14px;color:var(--mut)}
 .foot-top{border-top:1px solid var(--line);padding-top:32px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
 .foot address{font-style:normal;display:flex;flex-direction:column;gap:6px}
@@ -77,7 +87,7 @@ label.cb input{width:22px;height:22px;flex:none}
 <div class="l">Contract risk checker for freelancers</div>
 <h1 id="hero-title">Know what you&rsquo;re signing <em>before</em> you sign it.</h1>
 <p class="lede">Paste a contract and Redline Review flags the risky clauses, rewrites them in tracked changes, and hands you a polite pushback email. A partner solicitor can step in when you need one.</p>
-<div class="row"><a class="btn p" href="#demo">Try the live demo</a><a class="btn" href="#how">How it works</a></div>
+<div class="row"><a class="btn p" href="#demo">Try the live demo</a><a class="btn" href="#ai-review">Review my contract with AI</a></div>
 <figure class="sheet" aria-label="Example redline of a payment clause">
 <div class="row"><span class="l">Payment terms</span><span class="sev High">High</span></div>
 <p class="q">Client shall remit payment within <span class="d">ninety (90) days</span> <span class="i">fourteen (14) days</span> of invoice receipt<span class="i">, with a 50% deposit due before work begins</span>.</p>
@@ -93,6 +103,20 @@ label.cb input{width:22px;height:22px;flex:none}
 <div class="demo-head" id="demo"><div class="l">Live demo</div><h2 id="demo-title">Try it on a sample contract</h2><p class="sm" style="margin:0">Pick a side, load the sample, and walk through the full report and solicitor flow.</p></div>
 <div id="steps" class="steps"></div>
 <div id="app"></div>
+</section>
+<section aria-labelledby="ai-title">
+<div class="demo-head" id="ai-review"><div class="l">AI review &middot; UK law</div><h2 id="ai-title">Get a full review of your own contract</h2><p class="sm" style="margin:0">Our AI agent reads every clause, checks it against UK law notes (England &amp; Wales) and explains the risks with the statutes and cases behind them.</p></div>
+<form id="ai-form" class="card" novalidate>
+<fieldset class="ai-side"><legend class="l">Which side are you on?</legend>
+<label class="cb"><input type="radio" name="side" value="received" checked> I received this contract</label>
+<label class="cb"><input type="radio" name="side" value="sending"> I am sending this contract</label>
+</fieldset>
+<label class="l" for="ai-text">Contract text</label>
+<textarea id="ai-text" name="contract" maxlength="40000" placeholder="Paste the full contract text here" required></textarea>
+<div class="row"><button type="submit" class="btn p" id="ai-run">Run AI review</button><button type="button" class="btn" id="ai-sample">Use sample contract</button><span class="sm" id="ai-count">0 / 40,000</span></div>
+<p class="sm" style="margin:0">Your text is sent to our AI provider to produce the review and is not stored by Redline Review.</p>
+</form>
+<div id="ai-out" aria-live="polite"></div>
 </section>
 </main>
 <footer class="foot">
@@ -254,6 +278,93 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]
  else if(a==='restart'){S={step:0,side:'recv',text:SAMPLE,msg:'',tone:0,plan:'',ok:false,issues:[],missing:[],log:[],notes:[],dec:{},chk:{},adv:'',sent:false,quotes:[],rec:''};go(0)}});
 document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.act==='consent'){S.ok=e.target.checked;const b=document.querySelector('button[data-act="book"]');if(b)b.disabled=!S.ok}else if(d.act==='chk'){S.chk[d.k]=e.target.checked}});
 view();
+</script>
+<script>
+(() => {
+  const form = document.getElementById('ai-form')
+  const text = document.getElementById('ai-text')
+  const runBtn = document.getElementById('ai-run')
+  const count = document.getElementById('ai-count')
+  const out = document.getElementById('ai-out')
+  const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+  const side = () => form.querySelector('input[name="side"]:checked').value
+  const updateCount = () => { count.textContent = `${text.value.length.toLocaleString('en-GB')} / 40,000` }
+
+  text.addEventListener('input', updateCount)
+  document.getElementById('ai-sample').addEventListener('click', () => {
+    text.value = side() === 'sending' ? SAMPLES.send : SAMPLES.recv
+    updateCount()
+    text.focus()
+  })
+
+  const renderLog = (steps, done) =>
+    `<div class="card"><div class="row" style="justify-content:space-between"><span class="l">${done ? 'Review complete' : 'Agent working'}</span>${done ? '' : '<span class="sm">This can take up to a minute</span>'}</div><ul class="ai-log">${steps.map((s, i) => `<li class="${!done && i === steps.length - 1 ? 'on' : ''}">${h(s)}</li>`).join('')}</ul></div>`
+
+  const renderReview = (r) => `
+    <div class="card">
+      <div class="row"><span class="l">Overall risk</span><span class="sev ${h(r.overallRisk)}">${h(r.overallRisk)}</span><span class="sm">Governing law: ${h(r.governingLaw)}</span></div>
+      <p style="margin:0">${h(r.summary)}</p>
+    </div>
+    ${r.risks.map((k) => `
+      <article class="card">
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:18px">${h(k.title)}</h3><span class="sev ${h(k.severity)}">${h(k.severity)}</span></div>
+        <p class="q" style="margin:0"><span class="hl">${h(k.clause)}</span></p>
+        <p style="margin:0">${h(k.issue)}</p>
+        ${k.ukLaw.length ? `<div class="box ai-cite"><span class="l">UK law</span>${k.ukLaw.map((c) => `<span><b>${h(c.citation)}</b> &ndash; ${h(c.point)}</span>`).join('')}</div>` : ''}
+        <div class="box"><div class="l" style="margin-bottom:6px">Suggested wording</div><span class="i">${h(k.suggestedWording)}</span></div>
+        <p class="sm" style="margin:0"><b>Negotiation tip:</b> ${h(k.negotiationTip)}</p>
+      </article>`).join('')}
+    ${r.missingProtections.length ? `<div class="card"><span class="l">Missing protections</span><ul class="ai-list">${r.missingProtections.map((m) => `<li>${h(m)}</li>`).join('')}</ul></div>` : ''}
+    ${r.nextSteps.length ? `<div class="card"><span class="l">Next steps</span><ul class="ai-list">${r.nextSteps.map((m) => `<li>${h(m)}</li>`).join('')}</ul></div>` : ''}
+    <p class="sm">AI-generated general information based on the law of England &amp; Wales. It is not legal advice. Check important decisions with a qualified solicitor.</p>`
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const contract = text.value.trim()
+    if (contract.length < 200) {
+      out.innerHTML = '<p class="err">Paste at least a few clauses (200+ characters) so the agent has enough to review.</p>'
+      text.focus()
+      return
+    }
+    const steps = ['Reading the contract']
+    runBtn.disabled = true
+    runBtn.textContent = 'Reviewing...'
+    out.innerHTML = renderLog(steps, false)
+    out.scrollIntoView({ block: 'start' })
+    try {
+      const res = await fetch('/api/review', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ side: side(), contract }) })
+      if (!res.ok || !res.body) {
+        const body = await res.json().catch(() => ({}))
+        throw new Error(body.error || 'The review could not be started.')
+      }
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+      let buffer = ''
+      let review = null
+      for (;;) {
+        const { value, done } = await reader.read()
+        if (done) break
+        buffer += value
+        const lines = buffer.split('\n')
+        buffer = lines.pop()
+        for (const line of lines) {
+          if (!line.trim()) continue
+          const event = JSON.parse(line)
+          if (event.type === 'lookup') steps.push(`Checked UK law: ${event.topic}`)
+          if (event.type === 'error') throw new Error(event.error)
+          if (event.type === 'result') review = event.review
+          if (!review) out.innerHTML = renderLog(steps, false)
+        }
+      }
+      if (!review) throw new Error('The review could not be completed. Please try again.')
+      out.innerHTML = renderLog(steps, true) + renderReview(review)
+    } catch (err) {
+      out.innerHTML = `<p class="err" role="alert">${h(err.message)}</p>`
+    } finally {
+      runBtn.disabled = false
+      runBtn.textContent = 'Run AI review'
+    }
+  })
+})()
 </script>
 </body>
 </html>
