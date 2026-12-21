@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Redline Review – live demo</title>
+<meta name="claude:search" content="Interactive demo of Redline Review, a contract risk checker for freelancers. Paste or load a sample contract, see a free preview, unlock a report with highlighted clauses, redline edits, a negotiation ladder and a pushback email, then see the partner solicitor’s view. Also called a contract review app or clause checker demo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#F5F5F2;--card:#fff;--ink:#111111;--mut:#5B5B5B;--line:#E5E5E0;--red:#C81E1E;--soft:#FAFAF7;--hl:#FEF08A;--del:#B91C1C;--ins:#166534;--insbg:#DCFCE7;--pri:#111111;--prit:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0E0E;--card:#171717;--ink:#ECECE8;--mut:#A3A3A3;--line:#2A2A2A;--red:#FF6B6B;--soft:#141414;--del:#FF8A8A;--ins:#86EFAC;--insbg:#14351F;--pri:#ECECE8;--prit:#111111;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E0E0E;--card:#171717;--ink:#ECECE8;--mut:#A3A3A3;--line:#2A2A2A;--red:#FF6B6B;--soft:#141414;--del:#FF8A8A;--ins:#86EFAC;--insbg:#14351F;--pri:#ECECE8;--prit:#111111;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Space Grotesk',Arial,sans-serif;line-height:1.5}
+main{max-width:780px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:'Playfair Display',Georgia,serif;margin:0}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.15}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.brand{font-family:'Playfair Display',Georgia,serif;font-weight:600;letter-spacing:.24em;font-size:14px}
+.brand b{color:var(--red)}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--mut)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:16px}
+.steps span{padding:2px 8px;border-radius:6px}.steps .on{background:var(--pri);color:var(--prit);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
+.l{font-size:12px;font-weight:500;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px}
+textarea{width:100%;box-sizing:border-box;min-height:200px;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--soft);color:var(--ink);font:15px/1.5 'Space Grotesk',Arial,sans-serif;resize:vertical}
+.btn{border:1px solid var(--pri);background:var(--card);color:var(--ink);border-radius:8px;padding:12px 16px;min-height:44px;font:500 15px 'Space Grotesk',Arial,sans-serif;cursor:pointer}
+.btn.p{background:var(--pri);color:var(--prit)}
+.btn.r{background:#C81E1E;border-color:#C81E1E;color:#fff;font-weight:700}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.sev{border-radius:6px;padding:2px 10px;font-size:12px;font-weight:700;color:#fff}
+.High{background:#C81E1E}.Medium{background:#B45309}
+.hl{background:var(--hl);color:#111111;padding:2px 6px;border-radius:4px}
+.q{font-family:'Playfair Display',Georgia,serif;font-size:17px;line-height:1.7}
+.d{color:var(--del);text-decoration:line-through}.i{color:var(--ins);background:var(--insbg);text-decoration:underline}
+.lock{filter:blur(5px);user-select:none}
+.cta{background:#111111;color:#fff;border:1px solid #2A2A2A;border-radius:12px;padding:22px;margin-bottom:16px;display:flex;flex-direction:column;gap:14px}
+.cta .mut{color:#D4D4D0;font-size:13px}
+.price{background:#fff;color:#111111;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.big{font-family:'Playfair Display',Georgia,serif;font-size:38px;font-weight:700}
+.save{align-self:flex-start;background:#DCFCE7;color:#166534;border-radius:6px;padding:2px 10px;font-size:13px;font-weight:700}
+.err{color:var(--red);font-size:14px}
+small,.sm{font-size:13px;color:var(--mut)}
+label.cb{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+label.cb input{width:22px;height:22px;flex:none}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div class="brand"><b>R</b>EDLINE REVIEW</div><div class="chip">Live demo · not legal advice</div></div>
+<div id="steps" class="steps"></div>
+<div id="app"></div>
+</main>
+<script>
+const SAMPLE=`This Software Development Agreement is made between Ember Ltd (the “Client”) and the Developer. The Developer shall design and build the Ember mobile application as described in Schedule 1. Client shall remit payment within ninety (90) days of invoice receipt. All rights in the Work Product shall vest in the Client upon creation. Client may terminate this Agreement at any time on seven (7) days’ notice. The Developer shall indemnify the Client against all claims arising from the Work Product. Each party shall keep the other’s confidential information secret for the term of this Agreement.`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dl=s=>`<span class="d">${esc(s)}</span>`, ins=s=>`<span class="i">${esc(s)}</span>`;
+const days=s=>{const m=s.match(/net[\s-]*(\d{1,3})|\((\d{1,3})\)\s*days?|\b(\d{1,3})\s*days?/i);return m?+(m[1]||m[2]||m[3]):0};
+const RULES=[
+{id:'pay',title:'Payment terms',test:s=>/invoice|remit|payment/i.test(s)&&days(s)>=45,sev:s=>days(s)>=60?'High':'Medium',neg:4,
+ why:'Long payment windows are common but widely negotiable for freelance work.',
+ red:s=>{const m=s.match(/(?:[a-z-]+\s+)?\(?\d{1,3}\)?\s*days?/i);return esc(s.slice(0,m.index))+dl(m[0])+' '+ins('fourteen (14) days')+esc(s.slice(m.index+m[0].length).replace(/\.$/,''))+ins(', with a 50% deposit due before work begins')+'.'},
+ lad:['Net-14 plus a 50% deposit','Net-30 plus a 25% deposit','Net-45 with interest on late payments'],
+ ask:['Could we move payment to 14 days from invoice, with a 50% deposit before work starts?','I need payment terms of 14 days from invoice and a 50% deposit before work starts.']},
+{id:'ip',title:'IP ownership',test:s=>/upon creation|on creation/i.test(s)&&/right|vest|assign|own/i.test(s),sev:()=>'High',neg:4,
+ why:'Rights pass before you are paid. Clients often accept payment-triggered transfer.',
+ red:s=>{const m=s.match(/upon creation|on creation/i);return esc(s.slice(0,m.index))+dl(m[0])+' '+ins('upon receipt of full payment')+esc(s.slice(m.index+m[0].length))},
+ lad:['Rights transfer only on full payment','A licence while unpaid, rights pass on payment','Rights pass as each milestone is paid'],
+ ask:['Could ownership of the work transfer once the final invoice is paid?','Ownership of the work must transfer only on receipt of full payment.']},
+{id:'term',title:'Termination',test:s=>/terminate/i.test(s)&&/any time|at will|without cause/i.test(s),sev:()=>'Medium',neg:3,
+ why:'The client can walk away on short notice with no payment for work in progress.',
+ red:s=>esc(s.replace(/\.$/,''))+ins(' and shall pay for all work completed to date plus a kill fee of 25% of the remaining fees')+'.',
+ lad:['Kill fee of 25% plus payment for work done','Payment for work done plus 14 days’ notice','Payment for work done to date'],
+ ask:['If the project is cancelled, could we agree payment for work done plus a small kill fee?','Cancellation must include payment for all work done plus a 25% kill fee.']},
+{id:'nc',title:'Non-compete',test:s=>/non-?compet|shall not[^.]*compet/i.test(s),sev:()=>'High',neg:3,
+ why:'Broad restrictions can block your other clients and are often narrowed on request.',
+ red:s=>dl(s)+' '+ins('The Developer shall not work for a named direct competitor for three (3) months after this Agreement ends.'),
+ lad:['Remove the clause','Limit to 3 months and named competitors','Limit to 6 months and one field'],
+ ask:['Could we narrow the non-compete to three months and named competitors?','The non-compete must be limited to three months and named competitors.']},
+{id:'ind',title:'One-sided indemnity',test:s=>/indemnif/i.test(s)&&!/each party|mutual/i.test(s),sev:()=>'Medium',neg:3,
+ why:'You carry all the risk of claims. A mutual, capped indemnity is a common ask.',
+ red:s=>dl(s)+' '+ins('Each party shall indemnify the other against claims caused by its own breach, capped at the fees paid.'),
+ lad:['Mutual indemnity capped at fees paid','Mutual, covering own breach only','One-way but capped at fees paid'],
+ ask:['Could the indemnity be mutual and capped at fees paid?','The indemnity must be mutual and capped at fees paid.']}];
+const SAMPLE_SEND=`This Services Agreement is made between the Freelancer and the Client. The Freelancer shall provide the design services described in Schedule 1. The Client shall pay each invoice within sixty (60) days of receipt. All intellectual property in the work shall belong to the Client. Either party may terminate this Agreement by giving notice. The Freelancer shall not be liable for any delay or loss. The Client may request changes to the work at any time.`;
+const SAMPLES={recv:SAMPLE,send:SAMPLE_SEND};
+const RS=[
+{id:'paysend',title:'Long payment window',test:s=>/invoice|remit|payment/i.test(s)&&days(s)>=45,sev:()=>'Medium',neg:4,
+ why:'You are giving the client a long time to pay you. Shorter terms protect your cash flow and are usually accepted.',
+ red:s=>{const m=s.match(/(?:[a-z-]+\s+)?\(?\d{1,3}\)?\s*days?/i);return esc(s.slice(0,m.index))+dl(m[0])+' '+ins('fourteen (14) days')+esc(s.slice(m.index+m[0].length).replace(/\.$/,''))+ins(', with a 50% deposit due before work begins')+'.'},
+ lad:['Net-14 plus a 50% deposit','Net-30 plus a 25% deposit','Net-30'],
+ ask:['Payment is due 14 days from invoice, with a 50% deposit before work begins.','Payment is due 14 days from invoice, with a 50% deposit before work begins.']},
+{id:'ips',title:'IP transfer timing',test:s=>/(intellectual property|rights?)[^.]*(belong|vest|assign)[^.]*client/i.test(s)&&!/payment|paid/i.test(s),sev:()=>'High',neg:4,
+ why:'Ownership moves to the client whether or not they pay you. Tying it to payment is standard and easy to justify.',
+ red:s=>esc(s.replace(/\.$/,''))+ins(' once the Freelancer has received full payment')+'.',
+ lad:['Rights transfer on full payment, with a licence to use the work meanwhile','Rights transfer on full payment','Rights transfer as each milestone is paid'],
+ ask:['IP in the finished work transfers to you once the final invoice is paid.','IP in the work transfers only once the final invoice is paid.']},
+{id:'trm',title:'Termination notice missing',test:s=>/terminate/i.test(s)&&!/days?/i.test(s),sev:()=>'Medium',neg:4,
+ why:'With no notice period, the client could leave straight away and you could be left unpaid for work in progress.',
+ red:s=>esc(s.replace(/\.$/,''))+ins(' on fourteen (14) days’ written notice, with payment for all work completed to date')+'.',
+ lad:['14 days’ notice, payment for work done and a 25% kill fee','14 days’ notice and payment for work done','7 days’ notice and payment for work done'],
+ ask:['Either side can end the agreement on 14 days’ written notice, with payment for work done.','Either side can end the agreement on 14 days’ written notice. Work done must be paid for.']},
+{id:'liab',title:'Blanket liability exclusion',test:s=>/not be liable|exclude[^.]*liab|no liability/i.test(s)&&!/cap|limited to|not exceed/i.test(s),sev:()=>'Medium',neg:4,
+ why:'A total exclusion can be challenged as unreasonable. A cap at fees paid is more likely to hold and to be accepted.',
+ red:s=>dl(s)+' '+ins('Each party’s total liability under this Agreement is limited to the fees paid.'),
+ lad:['Liability capped at fees paid','Liability capped at twice the fees paid','Cap at fees paid, except where the law does not allow a limit'],
+ ask:['Each side’s liability is capped at the fees paid.','Liability is capped at the fees paid.']},
+{id:'chg',title:'Open-ended changes',test:s=>/changes?[^.]*at any time|unlimited (revisions|changes)/i.test(s),sev:()=>'Medium',neg:5,
+ why:'Unlimited changes let the work grow without extra pay. A set number of rounds is common and easy for clients to accept.',
+ red:s=>esc(s.replace(/\.$/,''))+ins(', with two rounds of revisions included and further changes charged at the agreed rate')+'.',
+ lad:['Two rounds included, then the hourly rate','Three rounds included, then a fixed fee per round','Changes within the original scope only'],
+ ask:['Two rounds of revisions are included, and extra changes are charged at the agreed rate.','Two rounds of revisions are included. Further changes are charged.']}];
+let S={step:0,side:'recv',text:SAMPLE,msg:'',tone:0,plan:'',ok:false,issues:[],missing:[],log:[],notes:[],dec:{},chk:{},adv:'',sent:false,quotes:[],rec:''};
+const now=()=>new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+const logit=t=>S.log.push([now(),t]);
+function scan(){
+ const t=S.text.replace(/\s+/g,' ').trim(); if(t.length<40){S.msg='Paste a few sentences of a contract first.';return false}
+ const sents=t.split(/(?<=\.)\s+/); const out=[];
+ sents.forEach(s=>(S.side==='send'?RS:RULES).forEach(r=>{if(r.test(s))out.push({r,s,sev:r.sev(s)})}));
+ out.sort((a,b)=>(a.sev==='High'?0:1)-(b.sev==='High'?0:1));
+ if(!out.length){S.msg='The demo rules found no flagged clause. Try the sample contract.';return false}
+ S.issues=out; S.missing=[];
+ if(!/kill fee|cancellation fee/i.test(t))S.missing.push(['No kill fee','If the project is cancelled, you may not be paid for work already done.']);
+ if(out.some(x=>x.r.id==='ip')&&!/licen[cs]e/i.test(t))S.missing.push(['No licence-back wording','Rights could transfer before your final payment arrives.']);
+ if(S.side==='send'){S.missing=[];if(!/interest|late fee|late payment/i.test(t))S.missing.push(['No late-payment terms','Without them you have little leverage when invoices are paid late.']);if(!/deposit|upfront|in advance/i.test(t))S.missing.push(['No deposit','You carry the cost of the work until the first payment arrives.']);if(!/kill fee|cancellation fee/i.test(t))S.missing.push(['No kill fee','If the client cancels, you may not be paid for work already done.'])}
+ S.msg='';S.log=[];logit('Client uploaded contract');logit('AI scan completed');return true}
+const dots=n=>`<span aria-label="${n} out of 5" style="letter-spacing:3px">${'●'.repeat(n)+'○'.repeat(5-n)}</span>`;
+const sevchip=s=>`<span class="sev ${s}">${s.toUpperCase()}</span>`;
+function email(){const T=S.tone,top=S.issues.slice(0,3);
+ const body=top.map((x,i)=>`${i+1}. ${x.r.ask[T]}`).join('\n');
+ if(S.side==='send')return T?`Hello,\n\nPlease find the agreement attached. The key terms are:\n${body}\n\nPlease review and sign by return.\nThanks`:`Hi,\n\nPlease find the agreement attached. A few points worth flagging so there are no surprises:\n${body}\n\nHappy to talk through anything.\nThanks`;
+ return T?`Hello,\n\nI have reviewed the agreement. These changes are required before I can sign:\n${body}\n\nPlease send a revised draft.\nThanks`:`Hi,\n\nThanks for sending the agreement. Before I sign, I have a few small requests:\n${body}\n\nHappy to talk it through.\nThanks`}
+function issueCard(x,i,full){const r=x.r;return `<div class="card"><div class="row" style="justify-content:space-between"><div class="l">${full?(S.side==='send'?'Gap ':'Top risk ')+(i+1)+' · ':''}${r.title}</div>${sevchip(x.sev)}</div>
+<div class="hl" style="display:block;padding:10px">“${esc(x.s)}”</div>
+<div class="row sm"><span class="l">${S.side==='send'?'Likely to be accepted':'Negotiability'}</span>${dots(r.neg)}<span style="flex:1;min-width:200px">${r.why}</span></div>
+<div class="l">Redline</div><div class="q">${r.red(x.s)}</div>
+<div class="l">${S.side==='send'?'Wording options':'Negotiation ladder'}</div><div class="grid">${(S.side==='send'?['Strongest','Balanced','Minimum']:['Ideal','Acceptable','Walk-away']).map((h,k)=>`<div class="box"><b>${h}</b><br>${r.lad[k]}</div>`).join('')}</div></div>`}
+function score(){let n=100;const parts=S.issues.map(x=>{const d=x.sev==='High'?18:10;n-=d;return [x.r.title,d]});S.missing.forEach(m=>{n-=5;parts.push([m[0],5])});n=Math.max(5,n);const sd=S.side==='send',band=n>=80?(sd?'Ready to send':'Good to sign'):n>=60?(sd?'Send after small changes':'Sign after small changes'):n>=40?(sd?'Tighten before sending':'Negotiate before signing'):(sd?'High risk, redraft before sending':'High risk, get changes before signing');return {n,band,parts}}
+const WHY={pay:s=>`Payment falls due ${days(s)} days after invoice, which can leave you waiting a long time for money you have earned.`,ip:()=>'Ownership passes to the client as soon as the work is created, before you are paid.',term:()=>'The client can end the contract at short notice and nothing says you are paid for work in progress.',nc:()=>'The clause limits who else you can work for, which can cost you income.',ind:()=>'You promise to cover the client’s losses, but the client makes no matching promise.'};
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+function synopsis(){const q=score(),top=S.issues.slice(0,2).map(x=>x.r.title.replace(/^[A-Z](?![A-Z])/,c=>c.toLowerCase())).join(' and ');return `<div class="card"><div class="l">${S.side==='send'?'Synopsis · contract strength':'Synopsis · contract suitability'}</div><div class="row" style="align-items:flex-end"><div class="big" style="color:var(--red)">${q.n}<span style="font-size:20px;color:var(--mut)"> / 100</span></div><b>${q.band}</b></div><div style="background:var(--line);border-radius:6px;height:10px" role="img" aria-label="Suitability ${q.n} out of 100"><div style="width:${q.n}%;height:10px;border-radius:6px;background:var(--red)"></div></div><div>${S.side==='send'?pl(S.issues.length,'weak point')+' could hurt you or put the other side off, mainly '+top+'.':pl(S.issues.length,'clause')+' lean against you, mainly '+top+'.'}${S.missing.length?` ${pl(S.missing.length,'protection')} also missing.`:''}</div><div class="l">Why the AI flagged these</div>${S.issues.map(x=>`<div class="box"><b>${x.r.title}</b> · ${WHY[x.r.id]?WHY[x.r.id](x.s):x.r.why}</div>`).join('')}<div class="l">How the score works</div><div class="sm">Starts at 100, then: ${q.parts.map(p=>`${p[0]} −${p[1]}`).join(' · ')}.</div><div class="sm">Demo scoring rule, not legal advice. A real score would need testing on real contracts.</div></div>`}
+function solSummary(){const q=score(),R=S.side==='send'?['Ready to send','Send after changes','Redraft first','Needs further work']:['Safe to sign','Sign after changes','Do not sign yet','Needs further work'];return `<div class="card"><div class="l">Solicitor summary and recommendation</div><div class="box"><b>AI starting point:</b> ${q.n}/100 · ${q.band}. ${pl(S.issues.length,'flagged clause')} and ${pl(S.missing.length,'missing protection')}. <span class="sm">AI-generated · verify before relying.</span></div><div class="l">Your recommendation</div><div class="grid">${R.map(r=>`<button class="btn ${S.rec===r?'p':''}" data-act="rec" data-v="${r}" aria-pressed="${S.rec===r}">${r}</button>`).join('')}</div><div class="sm">${S.rec?`Recorded: ${S.rec}. It will appear at the top of the advice summary.`:'Choose a recommendation once you have reviewed the clauses below.'}</div></div>`}
+function steps(){const n=['Role','Upload','Preview','Report','Solicitor'];document.getElementById('steps').innerHTML=n.map((t,i)=>`<span class="${S.step===i?'on':''}">${i+1} ${t}</span>`).join('')}
+function view(){steps();let h='';
+ if(S.step===0){h=`<h1>Which side of the contract are you on?</h1><p class="sm">The advice is different for each side, so choose first.</p><div class="grid"><button class="btn" data-act="side" data-v="recv" style="text-align:left;padding:18px;font-size:16px"><b>I received a contract</b><br><span class="sm">Someone sent it to me to sign. Find the risks and push back.</span></button><button class="btn" data-act="side" data-v="send" style="text-align:left;padding:18px;font-size:16px"><b>I am sending a contract</b><br><span class="sm">I wrote it or am issuing it. Make sure it protects me and is fair enough to get signed.</span></button></div>`}
+ if(S.step===1){h=`<div class="row" style="margin-bottom:8px"><span class="chip">${S.side==='send'?'You are sending this contract':'You received this contract'}</span><button class="btn" data-act="side0" style="min-height:36px;padding:6px 12px">Change</button></div><h1>${S.side==='send'?'Check your contract protects you before you send it.':'Spot the 3 riskiest clauses before you sign.'}</h1><p class="sm">Paste a contract below or use the sample. This demo uses simple rules in your browser. Nothing is uploaded or stored.</p>
+<div class="card"><label class="l" for="txt">Your contract text</label><textarea id="txt">${esc(S.text)}</textarea>${S.msg?`<div class="err" role="alert">${S.msg}</div>`:''}<div class="row"><button class="btn r" data-act="scan">Analyse my contract</button><button class="btn" data-act="sample">Use sample contract</button></div></div>`}
+ if(S.step===2){const n=S.issues.length,m=S.missing.length;h=`<h1>We found ${n} risky clause${n>1?'s':''}${m?` and ${m} missing protection${m>1?'s':''}`:''}.</h1><p class="sm">Here is a free preview. Unlock the full report to see every clause, the fixes and your ${S.side==='send'?'cover note':'pushback email'}.</p>
+${issueCard({...S.issues[0],r:{...S.issues[0].r,red:()=>'<span class="lock">Unlock to see the suggested fix for this clause.</span>',lad:['Locked','Locked','Locked']}},0,false)}
+${S.issues.slice(1).map(x=>`<div class="card"><div class="row" style="justify-content:space-between"><div class="l">${x.r.title}</div>${sevchip(x.sev)}</div><div class="lock">“${esc(x.s.slice(0,60))}…”</div></div>`).join('')}
+<div class="card"><div class="l">Unlock the full report</div><div class="grid"><button class="btn r" data-act="pay" data-v="single">Single scan · £6.99</button><button class="btn p" data-act="pay" data-v="pack">5-pack · £18.99 (£3.80 each)</button></div><small>Demo only. No payment is taken.</small></div>`}
+ if(S.step===3){const top=S.issues.slice(0,3);h=`<div class="top"><h1 style="font-size:28px">Your report</h1><div class="chip">${S.plan==='pack'?'5-pack · 4 scans left':'Single scan'}</div></div>
+<div class="grid"><div class="card"><div class="l">Overall risk</div><b style="font-size:26px;color:var(--red)">${S.issues.some(x=>x.sev==='High')?'High':'Medium'}</b></div><div class="card"><div class="l">Flagged clauses</div><b style="font-size:26px">${S.issues.length}</b></div><div class="card"><div class="l">Missing protections</div><b style="font-size:26px">${S.missing.length}</b></div></div>
+<p class="sm">Not legal advice. This is an automated risk highlight to help you ask better questions.</p>
+${top.map((x,i)=>issueCard(x,i,true)).join('')}
+${S.issues.length>3?`<div class="card"><div class="l">Minor flags</div>${S.issues.slice(3).map(x=>`<div class="box"><b>${x.r.title}</b> · ${x.r.why}</div>`).join('')}</div>`:''}
+${S.missing.length?`<div class="card"><div class="l">${S.side==='send'?'Missing from your contract':'Missing from this contract'}</div>${S.missing.map(m=>`<div class="box"><b>${m[0]}.</b> ${m[1]}</div>`).join('')}</div>`:''}
+${synopsis()}
+<div class="card"><div class="row" style="justify-content:space-between"><div class="l">${S.side==='send'?'Your cover note':'Your pushback email'}</div><div class="row"><button class="btn ${S.tone?'':'p'}" data-act="tone" data-v="0">Friendly</button><button class="btn ${S.tone?'p':''}" data-act="tone" data-v="1">Firm</button></div></div><textarea id="em" style="min-height:190px" aria-label="Pushback email">${esc(email())}</textarea><div><button class="btn r" data-act="copy">Copy email</button></div></div>
+<div class="cta"><div class="l" style="color:#D4D4D0">Next step</div><h2 style="font-size:26px">${S.side==='send'?'Have a solicitor check it before you send it.':'Don’t sign until a solicitor has checked the risky clauses.'}</h2>
+<div class="mut">A 30-minute consult with a regulated solicitor who already has your case file, so no time is spent explaining the contract. Your £6.99 scan fee is credited.</div>
+<div class="price"><div class="sm">Normal solicitor rate <s>£300</s></div><div>Redline Review rate <b>£250</b></div><div class="sm">Scan fee credit −£6.99</div><div class="big">£243.01</div><div class="save">You save £56.99</div></div>
+<label class="cb"><input type="checkbox" id="cb" data-act="consent"${S.ok?' checked':''}><span>I agree to my case file being shared with the partner law firm. I understand Redline Review may receive a fee from the firm.</span></label>
+<button class="btn r" data-act="book" style="font-size:17px"${S.ok?'':' disabled'}>Book my solicitor consult · £243.01</button><div class="mut">No obligation. Demo only, nothing is booked.</div></div>`}
+ if(S.step===4){const flagged=S.issues.map(x=>x.s),full=S.text.replace(/\s+/g,' ').trim().split(/(?<=\.)\s+/),Q={pay:'What payment terms has this client accepted before?',ip:'Do you need to reuse any of the code or tools in other work?',term:'How much work will be done before the first invoice?',nc:'Which other clients or fields could this restriction affect?',ind:'Does the client have insurance, and do you?',ips:'Does the client expect to reuse the work before final payment?',chg:'How many rounds of revisions do clients usually expect?',liab:'What loss could a client claim if the work is late?',trm:'How long do projects with this client usually run?',paysend:'How quickly do clients usually pay you?'};
+ h=`<div class="top"><div><div class="l">Partner firm portal · Case file RR-2041</div><h1 style="font-size:28px">Solicitor workspace</h1></div><div class="chip">${S.side==='send'?'Client is sending the contract':'Client received the contract'} · Demo data</div></div>
+<div class="grid"><div class="card"><div class="l">Your access</div>${['Full contract','AI scoping summary','Flagged clauses with highlights','AI-suggested edits','Client contact details (this consult only)'].map(t=>`<div>✓ ${t}</div>`).join('')}<div class="sm">The client agreed to share the file when booking. Access ends 30 days after the consult.</div></div>
+<div class="card"><div class="l">Before the call</div><label class="cb"><input type="checkbox" data-act="chk" data-k="conf"${S.chk.conf?' checked':''}><span>Conflict check cleared</span></label><label class="cb"><input type="checkbox" data-act="chk" data-k="care"${S.chk.care?' checked':''}><span>Client care information sent</span></label><div class="sm">Client’s goal (sample intake): get paid faster and keep the code until paid.</div></div></div>
+${solSummary()}
+<div class="card"><div class="l">30-minute agenda and questions</div><div class="box"><b>5 min</b> Goals · <b>15 min</b> ${S.issues.slice(0,3).map(x=>x.r.title).join(', ')} · <b>5 min</b> ${S.side==='send'?'Drafting approach':'Negotiation approach'} · <b>5 min</b> Next steps</div>${S.issues.slice(0,3).map(x=>`<div class="sm">• ${Q[x.r.id]}</div>`).join('')}</div>
+<div class="card"><div class="l">Full contract · flagged clauses highlighted</div><div class="q" style="font-size:15px">${full.map(s=>flagged.includes(s)?`<span class="hl">${esc(s)}</span>`:esc(s)).join(' ')}</div></div>
+${S.issues.map((x,i)=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${x.r.title}</b>${sevchip(x.sev)}</div><div class="sm">AI note: ${x.r.why}</div><div class="l">AI-suggested edit · you decide</div><div class="q">${x.r.red(x.s)}</div><div class="row"><button class="btn ${S.dec[i]==='y'?'p':''}" data-act="dec" data-i="${i}" data-v="y">Agree</button><button class="btn ${S.dec[i]==='n'?'p':''}" data-act="dec" data-i="${i}" data-v="n">Disagree</button></div></div>`).join('')}
+<div class="card"><div class="l">Your notes</div>${S.notes.map(n=>`<div class="box">${esc(n)}</div>`).join('')||'<div class="sm">No notes yet.</div>'}<textarea id="nt" style="min-height:70px" placeholder="Add a note for the client file…" aria-label="Add a note"></textarea><div><button class="btn p" data-act="note">Add note</button></div></div>
+<div class="card"><div class="l">Advice summary for the client</div><textarea id="adv" style="min-height:200px" aria-label="Advice summary">${esc(S.adv)}</textarea><div class="row"><button class="btn" data-act="gen">Generate from my decisions</button><button class="btn r" data-act="sendadv"${S.adv.trim()?'':' disabled'}>Send to client</button></div>${S.sent?'<div class="sm" role="status">✓ Sent to the client (demo).</div>':''}</div>
+<div class="card"><div class="l">Offer further work</div><div class="row">${['Contract negotiation','Dispute letter','Representation'].map(t=>`<button class="btn" data-act="quote" data-v="${t}">Send fixed-fee quote: ${t}</button>`).join('')}</div>${S.quotes.map(q=>`<div class="sm">✓ Quote sent (demo): ${q}</div>`).join('')}</div>
+<div class="card"><div class="l">Audit trail</div>${S.log.map(e=>`<div class="sm"><b>${e[0]}</b> · ${e[1]}</div>`).join('')}</div>
+<div class="row"><button class="btn" data-act="back">Back to client report</button><button class="btn p" data-act="restart">Start over</button></div>`}
+ document.getElementById('app').innerHTML=h}
+function go(n){S.step=n;view();window.scrollTo(0,0)}
+function cap(){const t=document.getElementById('txt');if(t)S.text=t.value;const a=document.getElementById('adv');if(a)S.adv=a.value}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;cap();
+ if(a==='scan'){if(scan())go(2);else view()}
+ else if(a==='sample'){S.text=SAMPLES[S.side];S.msg='';view()}
+ else if(a==='side'){S.side=b.dataset.v;S.text=SAMPLES[S.side];S.msg='';go(1)}
+ else if(a==='side0'){go(0)}
+ else if(a==='pay'){S.plan=b.dataset.v;logit('Payment received (demo)');go(3)}
+ else if(a==='tone'){S.tone=+b.dataset.v;view()}
+ else if(a==='copy'){const t=document.getElementById('em');t.select();try{navigator.clipboard.writeText(t.value)}catch(x){try{document.execCommand('copy')}catch(y){}}b.textContent='Copied'}
+ else if(a==='book'){logit('Client agreed to share the file with the partner firm');logit('Consult booked');logit('Case file opened by partner solicitor');go(4)}
+ else if(a==='note'){const t=document.getElementById('nt');if(t.value.trim()){S.notes.push(t.value.trim());logit('Solicitor added a note');view()}}
+ else if(a==='dec'){S.dec[b.dataset.i]=b.dataset.v;view()}
+ else if(a==='gen'){const L=S.issues.map((x,i)=>S.dec[i]==='y'?`• ${x.r.title}: we recommend ${S.side==='send'?'including':'asking for'} ${x.r.lad[0].toLowerCase()}, with ${x.r.lad[1].toLowerCase()} as a fallback.`:S.dec[i]==='n'?`• ${x.r.title}: we do not recommend changing this clause.`:'').filter(Boolean);S.adv=`Advice summary\n\n${S.rec?'Overall recommendation: '+S.rec+'\n\n':''}Thank you for your consult. Our advice on the clauses we reviewed:\n${L.join('\n')||'• (mark each clause Agree or Disagree first)'}${S.notes.length?'\n\nNotes:\n'+S.notes.map(n=>'• '+n).join('\n'):''}\n\nThis summary is based on the contract text you shared.`;view()}
+ else if(a==='sendadv'){S.sent=true;logit('Advice summary sent to client');view()}
+ else if(a==='quote'){S.quotes.push(b.dataset.v);logit('Fixed-fee quote offered: '+b.dataset.v);view()}
+ else if(a==='rec'){S.rec=b.dataset.v;view()}
+ else if(a==='back')go(3);
+ else if(a==='restart'){S={step:0,side:'recv',text:SAMPLE,msg:'',tone:0,plan:'',ok:false,issues:[],missing:[],log:[],notes:[],dec:{},chk:{},adv:'',sent:false,quotes:[],rec:''};go(0)}});
+document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.act==='consent'){S.ok=e.target.checked;const b=document.querySelector('button[data-act="book"]');if(b)b.disabled=!S.ok}else if(d.act==='chk'){S.chk[d.k]=e.target.checked}});
+view();
+</script>
+</body>
+</html>
